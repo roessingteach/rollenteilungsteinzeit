@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ein Tag im Steinzeitdorf</title>
+<meta name="claude:search" content="Interaktive Lern-App für Kinder zur Arbeitsteilung in der Jungsteinzeit. Die Kinder wählen eine Dorffigur, werden auf dem Marktplatz begrüßt, gehen durchs Dorf und befragen Bäuerin, Hirte, Töpfer, Weberin, Werkzeugmacher oder Zimmerin mit vorgegebenen Fragen. Gezeichnete Dorfszenen, Dialogfenster und eine Vorlesefunktion; ähnlich einem Point-and-Click-Abenteuer für den Geschichtsunterricht.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ecdd,#191510);--ink:light-dark(#2b2117,#f1e8d8);--card:light-dark(#fffaf1,#262019);--line:light-dark(#d9c9ab,#4a3f31);--mute:light-dark(#6d5d48,#bcae97);--moss:#2f4a22;--wheat:#e3b23c;--flax:#3f6fd1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--flax);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--moss);color:#fff;padding:12px 16px}
+.hd{max-width:920px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+header h1{font-size:24px}
+.place{font-size:15px;opacity:.85}
+.ff{display:flex;gap:6px;flex-wrap:wrap}
+.ff span{font-size:14px;padding:4px 10px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5)}
+.ff span.ok{background:var(--wheat);border-color:var(--wheat);color:#2b2117;font-weight:700}
+main{max-width:920px;margin:auto;padding:12px 16px 40px}
+.scene{border-radius:14px;overflow:hidden;line-height:0;background:#bcd9e8}
+.scene svg{width:100%;height:auto;display:block}
+</style>
+<header><div class="hd"><div><h1>Ein Tag im Steinzeitdorf</h1><div class="place" id="place">Wähle eine Figur</div></div><div class="ff" id="ffbar"></div></div></header>
+<main>
+<div class="scene" id="scene"></div>
+<style>
+.talk{margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 22px Fredoka,sans-serif;flex:none}
+.who b{font-family:Fredoka,sans-serif;font-size:21px;font-weight:600}
+.who small{display:block;color:var(--mute);font-size:15px}
+.spk{margin-left:auto;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:transparent;display:grid;place-items:center}
+.spk[hidden]{display:none}
+.spk.on{background:var(--flax);border-color:var(--flax);color:#fff}
+.txt{font-size:19px;margin:0}
+.box{margin-top:12px;padding:12px 14px;border-radius:10px;background:light-dark(#fbefcf,#3a301c);border-left:5px solid var(--wheat)}
+.box ol{margin:6px 0 0;padding-left:24px}
+.ch{display:grid;gap:10px;margin-top:14px}
+.ch button{text-align:left;padding:12px 16px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:18px}
+.ch button.done{color:var(--mute)}
+.ch button.done::after{content:" ✓";color:#4b7a2e;font-weight:700}
+.ch button.go{background:var(--flax);border-color:var(--flax);color:#fff;font-weight:700}
+.hint{font-size:15px;color:var(--mute);margin:10px 2px 0}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-top:14px}
+.role{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.role .av{width:56px;height:56px}
+.role b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600;display:block}
+.role i{display:block;font-size:16px;margin-top:4px;color:var(--mute)}
+.role.seen{opacity:.6}
+.role.seen b::after{content:" · schon besucht";font:400 14px "Atkinson Hyperlegible",sans-serif}
+.intro{font-size:19px;margin:16px 2px 0}
+.av{overflow:hidden;background:transparent}
+.cl{animation:cl 40s ease-in-out infinite alternate}@keyframes cl{to{transform:translateX(60px)}}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:fl .5s ease-in-out infinite alternate}.f2{animation-duration:.37s}@keyframes fl{to{transform:scale(1.06,.86)}}
+.sm{transform-box:fill-box;animation:sm 5s linear infinite;opacity:0}.d2{animation-delay:1.7s}.d3{animation-delay:3.4s}@keyframes sm{0%{opacity:.8;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(26px,-70px) scale(2)}}
+</style>
+<div id="app"></div>
+</main>
+<script>
+{
+const F=["Was ist deine Arbeit und wie machst du sie?","Was brauchst du dafür – und von wem bekommst du es?","Wer im Dorf braucht das, was du herstellst?"];
+const P={
+mara:{n:"Mara",j:"Dorfbewohnerin",c:"#8a5a3b",g:"f",pt:1,rt:.92},
+kira:{n:"Kira",j:"Bäuerin",c:"#b8862a",g:"f",pt:1,rt:.9},
+ole:{n:"Ole",j:"Hirte",c:"#4b7a2e",g:"m",pt:1.3,rt:1},
+tamo:{n:"Tamo",j:"Töpfer",c:"#9a4a2c",g:"m",pt:.8,rt:.88},
+lina:{n:"Lina",j:"Weberin",c:"#3f6fd1",g:"f",pt:1.15,rt:1.02},
+arn:{n:"Arn",j:"Werkzeugmacher",c:"#5d6470",g:"m",pt:.75,rt:.86},
+hedda:{n:"Hedda",j:"Zimmerin",c:"#7a4b2a",g:"f",pt:.95,rt:1.02}};
+
+const MQ=[
+{q:"Warum wohnt ihr alle hier zusammen?",a:"Früher sind die Menschen umhergezogen, immer den Tieren und den Früchten hinterher. Wir aber haben Felder und Tiere. Die Felder können wir nicht mitnehmen, also bleiben wir an einem Ort. Wir haben feste Häuser gebaut, einen Brunnen und Zäune. Und zusammen sind wir stärker: Wenn ein Langhaus gebaut wird oder die Ernte eingebracht werden muss, helfen viele mit."},
+{q:"Was ist eigentlich Arbeitsteilung?",a:"Bei uns muss nicht mehr jeder alles können. Jeder übernimmt eine Arbeit, die er besonders gut kann. Kira kümmert sich um die Felder, Tamo macht die Töpfe, Arn die Werkzeuge. Wer jeden Tag dieselbe Arbeit macht, wird darin richtig geschickt. Das nennen wir Arbeitsteilung. Aber Vorsicht: Dafür brauchen wir uns auch gegenseitig."},
+{q:"Muss hier niemand mehr jagen?",a:"Ab und zu gehen wir noch jagen, und im Herbst sammeln wir Nüsse und Beeren. Aber das meiste Essen kommt von unseren Feldern und Tieren. Nach einer guten Ernte haben wir sogar mehr, als wir sofort essen können. Diese Vorräte heben wir auf. Deshalb können Tamo, Lina oder Arn den ganzen Tag ihrer eigenen Arbeit nachgehen und müssen nicht selbst für ihr Essen sorgen."},
+{q:"Wie bezahlt ihr etwas, wenn es kein Geld gibt?",a:"Geld kennen wir nicht. Wir tauschen! Wer einen Topf braucht, bringt Tamo dafür Getreide, Fleisch oder ein Fell. Hier auf dem Marktplatz treffen wir uns, erzählen Neuigkeiten und tauschen, was wir haben. Manchmal ist das schwierig: Wenn Tamo gerade kein Getreide braucht, muss man sich etwas anderes überlegen."}];
+
+const R={
+kira:{sp:"Hoffentlich regnet es bald – aber bitte nicht zu viel!",sc:"feld",pl:"Auf dem Getreidefeld",
+greet:"Oh, Besuch! Passt auf, wo ihr hintretet, hier wächst Emmer. Ich bin Kira. Seht ihr die Wolken dort hinten? Hoffentlich regnet es bald – aber bitte nicht zu viel! Was wollt ihr über meine Arbeit wissen?",
+w:"Hinter den Häusern beginnen die Felder. Sie haben Zäune, damit die Tiere das Getreide nicht fressen. Die Frau da vorne, die gerade zum Himmel schaut, das ist Kira. Ich gehe zurück und warte auf dem Marktplatz auf euch!",
+qs:[
+{q:"Was machst du den ganzen Tag?",f:[0],a:"Das hängt von der Jahreszeit ab. Im Frühling lockere ich mit dem Grabstock und der Hacke den Boden und säe Einkorn und Emmer. Das sind unsere Getreidesorten. Im Sommer reiße ich Unkraut aus und verjage die Vögel. Im Spätsommer ernte ich. Danach schlage ich die Körner aus den Ähren und mahle sie auf dem Mahlstein zu Mehl. Das dauert Stunden, und danach tut mir der Rücken weh."},
+{q:"Wie erntest du das Getreide?",f:[0,1],a:"Mit meiner Sichel. Sie hat einen Griff aus Holz, und darin stecken scharfe Klingen aus Feuerstein. Ich packe ein Büschel Halme und schneide die Ähren ab. Die Klingen sind so scharf, dass ich mich schon oft geschnitten habe. Meine Sichel ist alt, und einige Klingen sind schon abgebrochen. Ich muss bald zu Arn."},
+{q:"Woher bekommst du deine Werkzeuge?",f:[1],a:"Selbst machen kann ich sie nicht, dafür fehlt mir die Zeit und das Geschick. Die Klingen für Sichel und Hacke macht Arn aus Feuerstein. Die Stiele schnitzt Hedda aus Holz. Ich bezahle beide mit Getreide. Ohne die zwei könnte ich nicht ernten."},
+{q:"Wo bewahrst du die Ernte auf?",f:[1],a:"Ein Teil kommt in tiefe Gruben im Boden. Das wertvollste Korn bewahre ich in großen Töpfen mit Deckel auf. Die macht Tamo für mich. Der Deckel ist wichtig, sonst fressen die Mäuse alles weg. Die Vorräte müssen bis zur nächsten Ernte reichen, für das ganze Dorf. Und ein Teil ist das Saatgut für das nächste Jahr."},
+{q:"Wofür baust du Flachs an?",f:[2],a:"Flachs ist eine Pflanze mit langen, zähen Fasern im Stängel. Essen kann man vor allem die Samen. Die Fasern aber braucht Lina, unsere Weberin. Sie spinnt daraus Fäden und webt Stoff für unsere Kleidung. Ohne meinen Flachs hätte Lina nichts zu tun."},
+{q:"Wer braucht dein Getreide?",f:[2],a:"Alle! Aus dem Mehl kochen wir Brei oder backen flache Brote. Tamo, Lina, Arn und Hedda haben keine eigenen Felder. Sie bekommen Getreide von mir und geben mir dafür ihre Waren. Im Winter, wenn kein Gras wächst, bekommen auch Oles Tiere ein bisschen Getreide und Stroh."},
+{q:"Wovor hast du Angst?",f:[],a:"Vor einer schlechten Ernte. Wenn es im Sommer zu trocken ist oder ein Hagel das Getreide zerschlägt, reichen die Vorräte nicht. Dann hungert im Winter das ganze Dorf. Darum schaue ich jeden Morgen zuerst zum Himmel. Die anderen lachen manchmal darüber. Aber von meinem Feld hängen alle ab."}],
+pr:"Flachs",to:"lina",
+tr:["Kira, endlich! Mein letzter Flachs ist aufgebraucht. Ohne Fasern kann ich keinen Faden spinnen, und ohne Faden gibt es keinen Stoff.","Hier, ein ganzes Bündel, frisch gerauft. Dafür hätte ich gern ein Stück Stoff, um mein Mehl abzudecken.","Seht ihr? Aus Kiras Flachs wird Linas Stoff, und aus dem Stoff wird Kleidung für das ganze Dorf. Keiner kann alles allein."]},
+
+ole:{sp:"Die Ziege Hörnchen ist schon wieder ausgebüxt!",sc:"weide",pl:"Auf der Weide am Waldrand",
+greet:"Pssst, nicht so laut, sonst rennt Hörnchen wieder weg! Hörnchen ist meine frechste Ziege. Ich bin Ole, ich hüte die Tiere des Dorfes. Ihr wollt etwas über meine Arbeit wissen? Klar, fragt mich ruhig!",
+w:"Jetzt geht es zum Waldrand. Hört ihr das Meckern und Muhen? Dort grasen unsere Tiere. Der Junge, der gerade einer Ziege hinterherrennt, das ist Ole. Ich gehe zurück und warte auf dem Marktplatz auf euch!",
+qs:[
+{q:"Was machst du den ganzen Tag?",f:[0],a:"Morgens treibe ich die Tiere aus dem Dorf auf die Weide am Waldrand. Den ganzen Tag passe ich auf, dass keines wegläuft oder in Kiras Feld trampelt. Ich führe sie zum Bach, damit sie trinken. Abends bringe ich sie zurück ins Dorf hinter den Zaun. Dann melke ich die Kühe und Ziegen. Langweilig wird es nie, dafür sorgt schon Hörnchen."},
+{q:"Welche Tiere hütest du?",f:[0],a:"Rinder, Schafe, Ziegen und Schweine. Die Schweine laufen am liebsten in den Wald und wühlen nach Eicheln. Die Rinder sind ruhig, aber sehr stark. Jedes Tier hat bei mir einen Namen: die große Kuh heißt Berta, der Ziegenbock Stinker. Den Namen könnt ihr euch sicher denken."},
+{q:"Was geben euch die Tiere?",f:[2],a:"Eine ganze Menge! Milch zum Trinken, Fleisch zum Essen, Felle für warme Decken, Leder für Schuhe und Riemen. Aus Knochen schnitzen wir Nadeln und kleine Werkzeuge. Arn braucht meine Lederriemen, um Klingen an Stielen festzubinden. Und Tamo freut sich, wenn ich ihm Milch und Fleisch bringe, weil er den ganzen Tag am Feuer steht."},
+{q:"Wovor musst du die Tiere schützen?",f:[1],a:"Vor allem vor Wölfen. Nachts schleichen sie manchmal ums Dorf, und dann habe ich ehrlich gesagt Angst. Deshalb müssen die Tiere nachts hinter einen festen Zaun aus Pfählen und Flechtwerk. Den baut Hedda für mich. Wenn der Zaun ein Loch hat, büxt Hörnchen aus. Oder ein Wolf kommt rein."},
+{q:"Was fressen die Tiere im Winter?",f:[1],a:"Im Winter wächst kein Gras. Darum schneiden wir im Sommer Zweige mit Laub und trocknen sie. Das ist unser Winterfutter. Außerdem bekommen die Tiere Stroh und ein bisschen Getreide von Kira. Wenn die Ernte schlecht war, müssen wir im Herbst einige Tiere schlachten, weil das Futter nicht für alle reicht."},
+{q:"Bist du nicht zu jung für so eine Arbeit?",f:[],a:"Ich bin vierzehn! Bei uns helfen alle Kinder mit, sobald sie laufen können. Mein Vater hat mir alles gezeigt: wie man ein krankes Tier erkennt, wo das beste Gras wächst und wie man einen Wolf vertreibt. Jetzt kann ich es allein. Die Tiere sind das Wertvollste, was das Dorf hat. Darauf bin ich ziemlich stolz."}],
+pr:"Milch und Fleisch",to:"tamo",
+tr:["Ole, gut, dass du kommst. Ich stehe seit dem Morgen am Feuer und hatte noch keinen einzigen Bissen.","Hier sind Milch und ein Stück Fleisch. Hörnchen hätte den Milchkrug fast umgeworfen, aber ich hab ihn gerettet!","Tamo kann nicht gleichzeitig Töpfe brennen und Tiere hüten. Ole versorgt ihn mit Essen, und Tamo macht dafür die Gefäße, in denen Ole seine Milch trägt."]},
+
+tamo:{sp:"Wenn ein Topf im Feuer springt, rede bloß nicht mit mir!",sc:"toepfer",pl:"Am Brennplatz des Töpfers",
+greet:"Vorsicht, nicht gegen die Töpfe stoßen, die sind noch nicht gebrannt! Ich bin Tamo. Gestern ist mir ein Topf im Feuer gesprungen, also stellt mir lieber kluge Fragen.",
+w:"Am Bach gibt es eine Grube mit Lehm und Ton. Dort holt Tamo sein Material. Seht ihr die Rauchsäule? Da brennt Tamo gerade Töpfe. Sprecht ihn freundlich an, er ist heute nicht gut gelaunt. Ich warte auf dem Marktplatz auf euch!",
+qs:[
+{q:"Wie entsteht ein Topf?",f:[0],a:"Zuerst hole ich Ton aus der Grube am Bach. Ich knete ihn lange und mische zerstoßene Steinchen und Sand hinein, damit er beim Brennen nicht reißt. Dann rolle ich lange Würste aus Ton und lege sie im Kreis übereinander. So wächst der Topf langsam nach oben. Zum Schluss streiche ich alles glatt, bis man keine Würste mehr sieht."},
+{q:"Warum ritzt du Muster in die Töpfe?",f:[0],a:"Ein Topf ohne Muster ist nur halb fertig! Mit einem spitzen Stöckchen ritze ich Bänder und Linien in den feuchten Ton. Die Muster machen die Töpfe schön, und jeder erkennt, dass sie aus unserem Dorf kommen. Übrigens: Wegen dieser Bänder nennen euch Forscher eines Tages die Menschen meiner Zeit ‚Bandkeramiker‘."},
+{q:"Wie werden die Töpfe hart?",f:[0,1],a:"Erst müssen sie viele Tage im Schatten trocknen. Wenn noch Wasser im Ton ist, springt der Topf im Feuer. Das ist mir gestern passiert. Dann stelle ich die Töpfe in eine Grube und mache ein großes Feuer darum. Es muss stundenlang brennen. Dafür brauche ich Unmengen an Holz."},
+{q:"Woher bekommst du dein Holz?",f:[1],a:"Das bringt mir Hedda. Wenn sie Bäume für Häuser fällt, bleiben Äste und Reste übrig. Die sind perfekt für meinen Brennplatz. Dafür bekommt Hedda von mir einen Kochtopf. Ohne Holz kein Feuer, ohne Feuer keine harten Töpfe."},
+{q:"Wer braucht deine Töpfe?",f:[2],a:"Jeder im Dorf! Kira lagert ihr Getreide in meinen großen Vorratstöpfen. Ole trägt seine Milch darin. In jedem Haus wird in meinen Töpfen gekocht, und Wasser holt man damit vom Brunnen. Für Lina mache ich kleine Tonscheiben für ihre Spindel und schwere Gewichte für ihren Webstuhl."},
+{q:"Wann hast du eigentlich Zeit zum Essen?",f:[1],a:"Fast nie. Wenn das Feuer brennt, darf ich es nicht allein lassen. Ein Windstoß, und alles ist verdorben. Deshalb bin ich froh, dass Ole mir Milch und Fleisch bringt und ich von Kira Getreide bekomme. Selbst Tiere hüten oder Felder bestellen? Dafür hätte ich gar keine Zeit."},
+{q:"Warum bist du so streng?",f:[],a:"Weil ein schlechter Topf großen Schaden anrichtet. Hat er einen Riss, verdirbt das Getreide darin, oder Mäuse kommen hinein. Dann hungert im Winter vielleicht eine ganze Familie. Also muss jeder Topf perfekt sein. Ich gebe zu, dann werde ich manchmal etwas grimmig."}],
+pr:"große Vorratstöpfe",to:"kira",
+tr:["Tamo, die Mäuse haben schon wieder an meinem Korn genagt! Ich weiß nicht mehr, wohin mit der Ernte.","Dann nimm diese Töpfe. Dicke Wände, fester Deckel. Da kommt keine Maus hinein. Und kein Riss, das verspreche ich dir.","Ohne Tamos Töpfe würden Kiras Vorräte verderben, und im Winter hätte das ganze Dorf Hunger. Kira braucht Tamo, und Tamo braucht Kiras Getreide."]},
+
+lina:{sp:"Habt ihr schon gehört, was gestern im Dorf passiert ist?",sc:"weben",pl:"Im Langhaus am Webstuhl",
+greet:"Oh, Besuch! Kommt rein, setzt euch! Habt ihr schon gehört? Oles Ziege ist gestern in Tamos Töpfe gelaufen. Der war vielleicht wütend! Ich bin Lina, die Weberin. Was wollt ihr wissen?",
+w:"Wir gehen zum Langhaus am Ende der Reihe. Hört ihr die Stimme? Das ist Lina. Sie sitzt fast immer an ihrem Webstuhl neben der Tür und erzählt jedem, was im Dorf so los ist. Ich warte auf dem Marktplatz auf euch!",
+qs:[
+{q:"Wie wird aus einer Pflanze ein Stoff?",f:[0],a:"Das dauert lange! Den Flachs reißt man mit den Wurzeln aus. Dann liegt er wochenlang auf der feuchten Wiese, bis der Stängel weich wird. Danach breche und klopfe ich ihn, bis sich die langen Fasern lösen. Ich kämme sie und spinne sie zu Fäden. Erst dann kann ich weben."},
+{q:"Was ist eine Spindel?",f:[0,1],a:"Ein kleiner Holzstab mit einer runden Scheibe aus Ton daran. Die Scheibe macht Tamo für mich. Ich lasse die Spindel drehen wie einen Kreisel. Dabei zieht sie die Fasern zu einem langen, festen Faden zusammen. Ich spinne fast überall: beim Gehen, beim Erzählen, beim Warten."},
+{q:"Wie funktioniert dein Webstuhl?",f:[0,1],a:"Mein Webstuhl ist ein Holzgestell, das an der Wand lehnt. Von oben hängen viele Fäden herunter. Damit sie straff bleiben, hängen unten Gewichte aus Ton daran. Mit einem zweiten Faden webe ich quer hin und her, über und unter den hängenden Fäden durch. Reihe für Reihe entsteht so ein Stoff."},
+{q:"Von wem bekommst du dein Material?",f:[1],a:"Den Flachs baut Kira auf ihrem Feld an. Die Tonscheiben für die Spindel und die Webgewichte macht Tamo. Das Holzgestell hat Hedda gebaut. Es wackelt schon, ich brauche bald ein neues. Ohne die drei könnte ich keinen einzigen Faden weben."},
+{q:"Wer braucht deinen Stoff?",f:[2],a:"Alle im Dorf brauchen Kleidung! Aus meinem Leinenstoff nähen wir Hemden, Kleider und Tücher. Leinen ist leichter als Felle und angenehm auf der Haut. Am meisten Stoff verbraucht Ole: Der rennt ständig durch Dornenbüsche und kommt mit zerrissenem Hemd zurück."},
+{q:"Wie lange brauchst du für ein Kleidungsstück?",f:[0],a:"Viele Wochen! Die meiste Zeit kostet nicht das Weben, sondern das Spinnen der Fäden. Für ein einziges Hemd brauche ich Fäden, die zusammen so lang wären wie der Weg zum nächsten Dorf und zurück. Darum wirft bei uns niemand Kleidung weg. Kaputte Stellen werden geflickt."},
+{q:"Warum weißt du alles, was im Dorf passiert?",f:[],a:"Weil jeder an meiner Tür vorbeikommt! Ich sitze den ganzen Tag hier am Webstuhl. Wer etwas braucht, bleibt stehen und erzählt. Und beim Weben habe ich Zeit zuzuhören. Ich erzähle aber auch gern weiter. Mara sagt, ich sei die Neuigkeiten-Trommel des Dorfes."}],
+pr:"Leinenstoff",to:"ole",
+tr:["Lina, schau mal mein Hemd! Die Dornenbüsche am Waldrand haben es schon wieder zerrissen.","Typisch Ole! Hier ist neuer Leinenstoff. Bring mir dafür morgen etwas Ziegenmilch, ja? Und erzähl mir, was Hörnchen diesmal angestellt hat.","Lina braucht Kiras Flachs, Tamos Gewichte und Heddas Holz. Und Ole braucht Linas Stoff. So hängt im Dorf eine Arbeit an der anderen."]},
+
+arn:{sp:"Dieses Gestein habe ich von Menschen, die viele Tagesmärsche entfernt leben!",sc:"werk",pl:"Am Schleifstein des Werkzeugmachers",
+greet:"Ah, junge Leute! Kommt näher. Seht ihr diesen grünen Stein? Den habe ich von Menschen, die viele Tagesmärsche entfernt leben! Ich bin Arn, der Werkzeugmacher. Ohne mich gäbe es in diesem Dorf kein einziges Haus. Fragt nur!",
+w:"Hört ihr das gleichmäßige Kratzen? Das ist Arn an seinem Schleifstein. Fragt ihn ruhig nach seinen Reisen, aber bringt Zeit mit. Er erzählt gern und lange. Ich warte auf dem Marktplatz auf euch!",
+qs:[
+{q:"Wie stellst du ein Steinbeil her?",f:[0],a:"Zuerst schlage ich den Stein grob in Form. Dann kommt die Geduldsarbeit: Ich schleife ihn auf diesem Sandstein, mit Wasser und Sand, hin und her, hin und her. Oft dauert das mehrere Tage, bis die Klinge glatt und scharf ist. Zum Schluss befestige ich sie an einem Holzstiel. So ein Beil ist sehr wertvoll."},
+{q:"Was machst du aus Feuerstein?",f:[0,2],a:"Feuerstein ist hart, bricht aber an scharfen Kanten. Mit einem Schlagstein oder einem Stück Geweih schlage ich dünne Klingen ab. Daraus werden Messer, Pfeilspitzen und die Klingen für Kiras Sichel. Man braucht eine ruhige Hand. Ein falscher Schlag, und der ganze Stein ist kaputt."},
+{q:"Woher bekommst du deine Steine?",f:[1],a:"Hier in der Nähe gibt es keinen guten Stein. Feuerstein und das grüne Gestein für Beile kommen von weit her. Manchmal wandere ich viele Tage zu Treffen mit anderen Dörfern. Dort tauschen wir. Ich gebe Felle, Getreide oder fertige Werkzeuge. Oft wandern die Steine auch von Dorf zu Dorf, bis sie bei uns ankommen."},
+{q:"Wie befestigst du die Klingen?",f:[1],a:"Die Stiele schnitzt Hedda aus zähem Holz. Darin mache ich eine Kerbe, in die die Klinge passt. Ich klebe sie mit Birkenpech fest, einem schwarzen Klebstoff, den man aus Birkenrinde kocht. Dann binde ich alles mit Lederriemen von Ole fest. Ohne Heddas Holz und Oles Leder wäre meine Klinge nur ein Stein."},
+{q:"Wer braucht deine Werkzeuge?",f:[2],a:"Jeder! Hedda braucht Beile, um Bäume zu fällen. Kira braucht Klingen für ihre Sichel. Mit meinen Messern schneidet man Fleisch, Leder und Schnüre. Ohne meine Beile kein Holz, ohne Holz keine Häuser, keine Zäune und keine Brunnen. Das sage ich jedem, ob er es hören will oder nicht."},
+{q:"Erzähl uns von deinen Reisen!",f:[],a:"Einmal war ich zwölf Tage unterwegs, immer den Fluss entlang. Ich habe Dörfer gesehen, in denen die Menschen anders sprechen und ihre Töpfe anders verzieren. Beim Tauschen muss man mit Händen und Füßen reden. Den grünen Stein dort habe ich gegen drei Felle eingetauscht. Ein gutes Geschäft, findet ihr nicht?"}],
+pr:"ein frisch geschliffenes Steinbeil",to:"hedda",
+tr:["Arn! Mein Beil ist so stumpf, damit bekomme ich nicht mal einen dünnen Ast ab. Und morgen sollen die Eichen für das neue Haus fallen!","Hier, mein bestes Beil. Drei Tage habe ich es geschliffen. Pass gut darauf auf, und bring mir dafür neue Stiele!","Ohne Arns Beile kein Holz, ohne Holz keine Häuser. Aber ohne Heddas Stiele wären Arns Klingen nur Steine. Erst zusammen wird ein Werkzeug daraus."]},
+
+hedda:{sp:"Anpacken, Leute! Das Dach deckt sich nicht von allein!",sc:"bau",pl:"Auf der Baustelle am Waldrand",
+greet:"Hallo! Bleibt hinter dem Balken stehen, hier fällt gleich was um! Ich bin Hedda. Wir bauen gerade ein neues Langhaus. Anpacken müsst ihr heute nicht, aber fragen dürft ihr!",
+w:"Am Waldrand bauen wir gerade ein neues Langhaus. Die laute Stimme, die ihr schon von hier hört, gehört Hedda. Bleibt hinter den Balken, wenn ihr ankommt. Ich warte auf dem Marktplatz auf euch!",
+qs:[
+{q:"Wie baut ihr ein Langhaus?",f:[0],a:"Zuerst graben wir tiefe Löcher in Reihen. Darein stellen wir dicke Pfosten aus Eichenholz. Oben legen wir Balken darauf, die das Dach tragen. Die Wände flechten wir aus dünnen Ruten und schmieren Lehm darauf. Zum Schluss decken wir das Dach mit Schilf oder Stroh. Ein Haus baut man nicht allein. Da hilft das halbe Dorf mit."},
+{q:"Wie fällst du einen Baum?",f:[0,1],a:"Mit dem Steinbeil schlage ich ringsum eine Kerbe in den Stamm, Schlag für Schlag. Bei einer dicken Eiche dauert das lange. Wenn der Baum zu kippen beginnt, rufe ich laut ‚Achtung!‘, und alle springen zur Seite. Dann entasten wir den Stamm und schleppen ihn gemeinsam ins Dorf."},
+{q:"Woher hast du deine Werkzeuge?",f:[1],a:"Meine Beile macht Arn. Nach ein paar Bäumen ist die Klinge stumpf, dann muss ich wieder zu ihm. Er schleift sie neu, und ich schnitze ihm dafür Stiele für seine Werkzeuge. Das ist ein guter Handel. Ohne Arn könnte ich keinen einzigen Baum fällen."},
+{q:"Was baust du außer Häusern?",f:[2],a:"Eine ganze Menge! Zäune für Oles Tiere, damit die Wölfe draußen bleiben. Den Brunnen in der Mitte des Dorfes. Webstühle für Lina. Stiele für Arns Beile und Kiras Hacken. Und die Äste und Reste von meinen Bäumen bekommt Tamo als Brennholz für seine Töpfe."},
+{q:"Wer hilft dir beim Hausbau?",f:[1],a:"Alle, die gerade Zeit haben! Die Familie, die einziehen soll, hilft natürlich. Die Kinder holen Lehm vom Bach. Die Erwachsenen flechten Wände und schleppen Balken. Ich gebe die Kommandos, weil ich weiß, wie es geht. Wenn das Dach fertig ist, feiern wir alle zusammen."},
+{q:"Warum bist du so laut?",f:[],a:"Auf einer Baustelle muss man laut sein! Wenn ein Baum fällt oder ein Balken rutscht, muss jeder mich sofort hören. Sonst wird jemand verletzt. Außerdem macht mir die Arbeit Spaß, und dann lache ich eben laut. Lina sagt, man hört mich bis zum anderen Ende des Dorfes."}],
+pr:"neue Werkzeugstiele",to:"arn",
+tr:["Hedda, du kommst wie gerufen! Ich habe zwei neue Klingen geschliffen, aber keinen Stiel dafür.","Hier, aus zähem Eschenholz, das bricht nicht so schnell! Und dafür schleifst du mir mein Beil, abgemacht?","Arn macht Klingen, Hedda macht Stiele. Keiner von beiden könnte allein ein Werkzeug herstellen. Das ist Arbeitsteilung."]}};
+
+const T={
+greet:k=>`Willkommen in unserem Dorf! Ich bin Mara. Hier auf dem Marktplatz treffen sich alle: Wir erzählen uns Neuigkeiten und tauschen, was wir haben. Ihr wollt ${P[k].n} kennenlernen? Gleich bringe ich euch hin. Aber vorher dürft ihr mich etwas fragen.`,
+ff:(k,again)=>again?`Willkommen zurück! Jetzt besucht ihr ${P[k].n}. Die Forscherfragen kennt ihr ja schon. Schlagt eine neue Seite in eurem Heft auf und schreibt die Fragen noch einmal ab.`:`Ihr wollt also ${P[k].n} kennenlernen. Ich gebe euch drei Forscherfragen mit. Schreibt sie in euer Heft und lasst darunter Platz für die Antworten. Dann bringe ich euch hin.`,
+walk0:"Kommt mit! Links seht ihr unsere Langhäuser. In jedem wohnt eine große Familie. Riecht ihr den Rauch? In jedem Haus brennt ein Feuer zum Kochen und Wärmen. Im Winter stehen hier auch Tiere und Vorräte unter dem Dach.",
+end:(k,tip)=>`Gut gemacht, ihr Forscherinnen und Forscher! Jetzt wisst ihr, wie ${P[k].n} arbeitet und warum das ganze Dorf ${k=="ole"||k=="tamo"||k=="arn"?"ihn":"sie"} braucht.`+(tip?` Tipp: Besucht als Nächstes ${P[R[k].to].n}. Dann seht ihr, was mit ${R[k].pr} passiert.`:""),
+done:"Danke für euren Besuch! Ihr habt gesehen: Im Dorf kann keiner alles allein. Jeder macht seine Arbeit, und alle tauschen miteinander. Lest euch eure Notizen noch einmal durch und wartet, bis eure Lehrkraft weitermacht."};
+function allTexts(){const o=[["mara",T.walk0],["mara",T.done]];MQ.forEach(m=>o.push(["mara",m.a]));for(const k in R){const r=R[k];o.push(["mara",T.greet(k)],["mara",T.ff(k,0)],["mara",T.ff(k,1)],["mara",r.w],["mara",T.end(k,0)],["mara",T.end(k,1)],[k,r.greet],[r.to,r.tr[0]],[k,r.tr[1]],["mara",r.tr[2]]);r.qs.forEach(q=>o.push([k,q.a]))}return o}
+const hx=t=>{let h=2166136261;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
+/* ---------- Szenen ---------- */
+const LOOK={
+mara:{sk:"#d9a77f",hr:"#b8b2a8",cl:"#8a3f2f",st:"bun",x:"shawl"},
+kira:{sk:"#e6b48a",hr:"#7a4a22",cl:"#c08a2e",st:"braid",x:"sickle"},
+ole:{sk:"#efc29a",hr:"#d1a24a",cl:"#557a30",st:"messy",x:"staff",s:.86},
+tamo:{sk:"#c98d63",hr:"#4a3a30",cl:"#8f5a3a",st:"beard",x:"pot"},
+lina:{sk:"#f0c8a4",hr:"#2f2420",cl:"#3f6fd1",st:"bun",x:"spindle"},
+arn:{sk:"#d09a70",hr:"#c9c4bb",cl:"#5d6470",st:"longbeard",x:"axe"},
+hedda:{sk:"#dba57a",hr:"#a3461f",cl:"#7a4b2a",st:"tail",x:"shoulderaxe",s:1.05}};
+function hair(L){const h=L.hr;switch(L.st){
+case"bun":return`<path d="M-14,-96 Q-13,-113 0,-112 Q13,-113 14,-96 Q8,-104 0,-104 Q-8,-104 -14,-96Z" fill="${h}"/><circle cx="0" cy="-113" r="7" fill="${h}"/>`;
+case"braid":return`<path d="M-14,-94 Q-14,-114 0,-113 Q14,-114 14,-94 L13,-82 Q9,-100 0,-104 Q-9,-100 -13,-82Z" fill="${h}"/><path d="M12,-88 q8,14 2,34" stroke="${h}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+case"messy":return`<path d="M-14,-95 l-3,-8 l6,2 l1,-9 l6,5 l4,-8 l4,8 l6,-5 l1,9 l6,-2 l-3,8 Q8,-104 0,-103 Q-8,-104 -14,-95Z" fill="${h}"/>`;
+case"beard":return`<path d="M-13,-97 Q-13,-110 0,-110 Q13,-110 13,-97 Q6,-103 0,-103 Q-6,-103 -13,-97Z" fill="${h}"/><path d="M-12,-93 Q-10,-72 0,-70 Q10,-72 12,-93 Q6,-86 0,-87 Q-6,-86 -12,-93Z" fill="${h}"/>`;
+case"longbeard":return`<path d="M-14,-94 Q-15,-113 0,-112 Q15,-113 14,-94 L15,-74 L10,-76 Q10,-100 0,-104 Q-10,-100 -10,-76 L-15,-74Z" fill="${h}"/><path d="M-10,-92 Q-8,-62 0,-58 Q8,-62 10,-92 Q5,-86 0,-87 Q-5,-86 -10,-92Z" fill="${h}"/>`;
+case"tail":return`<path d="M-14,-95 Q-13,-112 0,-111 Q13,-112 14,-95 Q8,-103 0,-103 Q-8,-103 -14,-95Z" fill="${h}"/><path d="M-12,-104 q-14,6 -12,26" stroke="${h}" stroke-width="7" fill="none" stroke-linecap="round"/>`}}
+function prop(L){switch(L.x){
+case"shawl":return`<path d="M-17,-80 L17,-80 L10,-58 L0,-52 L-10,-58Z" fill="#6b2d22"/>`;
+case"sickle":return`<g><line x1="24" y1="-46" x2="26" y2="-62" stroke="#6b4a2b" stroke-width="4" stroke-linecap="round"/><path d="M26,-62 q14,-6 18,8 q-8,-8 -18,-2z" fill="#8c8f94"/></g>`;
+case"staff":return`<line x1="25" y1="-118" x2="24" y2="2" stroke="#7a5532" stroke-width="4" stroke-linecap="round"/><path d="M25,-118 q8,-6 6,-14" stroke="#7a5532" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+case"pot":return`<path d="M-12,-62 q-6,12 0,22 h24 q6,-10 0,-22z" fill="#b5764a"/><path d="M-11,-55 h22" stroke="#f0d6a8" stroke-width="2"/>`;
+case"spindle":return`<line x1="25" y1="-66" x2="25" y2="-30" stroke="#8b6a44" stroke-width="2.5"/><ellipse cx="25" cy="-36" rx="6" ry="2.5" fill="#b5764a"/><path d="M25,-66 q-10,-20 -30,-28" stroke="#efe6cf" stroke-width="1.5" fill="none"/>`;
+case"axe":return`<line x1="25" y1="-40" x2="30" y2="-78" stroke="#7a5532" stroke-width="4" stroke-linecap="round"/><path d="M28,-76 l14,-4 l2,10 l-14,2z" fill="#4f7a5e"/>`;
+case"shoulderaxe":return`<line x1="10" y1="-66" x2="36" y2="-118" stroke="#7a5532" stroke-width="5" stroke-linecap="round"/><path d="M33,-114 l12,-2 l2,12 l-12,0z" fill="#5d6470"/>`}return""}
+function body(L,props=true){const sk=L.sk,cl=L.cl,dk="#3a2a1d";return`<ellipse cx="0" cy="1" rx="22" ry="4" fill="#000" opacity=".18"/><rect x="-10" y="-30" width="7" height="29" rx="3" fill="${sk}"/><rect x="3" y="-30" width="7" height="29" rx="3" fill="${sk}"/><ellipse cx="-7" cy="0" rx="7" ry="3.5" fill="#6b4a2b"/><ellipse cx="7" cy="0" rx="7" ry="3.5" fill="#6b4a2b"/><path d="M-15,-74 L-25,-44" stroke="${cl}" stroke-width="9" stroke-linecap="round"/><path d="M15,-74 L25,-46" stroke="${cl}" stroke-width="9" stroke-linecap="round"/><circle cx="-25" cy="-43" r="4.5" fill="${sk}"/><circle cx="25" cy="-45" r="4.5" fill="${sk}"/><path d="M-16,-80 Q0,-84 16,-80 L23,-26 Q0,-22 -23,-26Z" fill="${cl}"/><path d="M-16,-80 Q0,-84 16,-80 L18,-66 Q0,-70 -18,-66Z" fill="#000" opacity=".08"/><rect x="-20" y="-52" width="40" height="4" fill="${dk}" opacity=".7"/><rect x="-4" y="-86" width="8" height="8" fill="${sk}"/><circle cx="0" cy="-96" r="13" fill="${sk}"/><circle cx="-4.5" cy="-97" r="1.7" fill="${dk}"/><circle cx="4.5" cy="-97" r="1.7" fill="${dk}"/><path d="M-4,-90 q4,3 8,0" stroke="${dk}" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="-8" cy="-92" r="2.5" fill="#e27a6a" opacity=".35"/><circle cx="8" cy="-92" r="2.5" fill="#e27a6a" opacity=".35"/>${hair(L)}${props?prop(L):""}`}
+const fig=(k,x,y,s=1,flip=0)=>{const L=LOOK[k];s*=L.s||1;return`<g transform="translate(${x},${y}) scale(${flip?-s:s},${s})">${body(L)}</g>`};
+const portrait=k=>`<svg viewBox="-26 -126 52 52" width="100%" height="100%"><circle cx="0" cy="-100" r="26" fill="${P[k].c}"/><g clip-path="url(#pc-${k})">${body(LOOK[k],false)}</g><clipPath id="pc-${k}"><circle cx="0" cy="-100" r="26"/></clipPath></svg>`;
+
+const DEFS=`<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc6e3"/><stop offset=".7" stop-color="#d7ecef"/><stop offset="1" stop-color="#f3ead2"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cbb5c"/><stop offset="1" stop-color="#6f9440"/></linearGradient>
+<linearGradient id="dirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7a676"/><stop offset="1" stop-color="#a9875a"/></linearGradient>
+<pattern id="wat" width="14" height="12" patternUnits="userSpaceOnUse"><rect width="14" height="12" fill="#b98f5e"/><path d="M0,3 q7,-4 14,0 M0,9 q7,4 14,0" stroke="#8d6a40" stroke-width="2.2" fill="none"/></pattern>
+<pattern id="tha" width="8" height="10" patternUnits="userSpaceOnUse"><rect width="8" height="10" fill="#d1ac55"/><path d="M2,0 l-1,10 M6,0 l-1,10" stroke="#a88334" stroke-width="1.4"/></pattern>
+<radialGradient id="glow"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+</defs>`;
+const skyL=()=>`<rect width="800" height="320" fill="url(#sky)"/><circle cx="690" cy="62" r="70" fill="url(#glow)"/><circle cx="690" cy="62" r="24" fill="#fff1b0"/><g class="cl" fill="#fff" opacity=".9"><ellipse cx="160" cy="60" rx="46" ry="14"/><ellipse cx="190" cy="50" rx="30" ry="14"/><ellipse cx="460" cy="40" rx="38" ry="11"/><ellipse cx="485" cy="33" rx="22" ry="10"/></g>`;
+const hills=()=>`<path d="M0,205 Q120,160 260,190 T520,180 T800,175 V320 H0Z" fill="#a9c58a" opacity=".7"/><path d="M0,218 Q160,190 330,212 T640,204 T800,200 V320 H0Z" fill="#8fb26b" opacity=".8"/>`;
+const grd=(y,f="url(#gr)")=>`<rect y="${y}" width="800" height="${320-y}" fill="${f}"/>`;
+const tufts=(y,n=14,c="#5d8a34")=>[...Array(n)].map((_,i)=>{const x=(i*137)%790+5,yy=y+((i*53)%50);return`<path d="M${x},${yy} l3,-10 l2,10 l3,-8 l1,8" stroke="${c}" stroke-width="2" fill="none"/>`}).join("");
+const tree=(x,y,s=1,c="#3e6b2c")=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-6,0 L-4,-44 L4,-44 L6,0Z" fill="#6b4a2b"/><circle cx="0" cy="-62" r="28" fill="${c}"/><circle cx="-20" cy="-48" r="20" fill="${c}"/><circle cx="20" cy="-50" r="20" fill="${c}"/><circle cx="-8" cy="-72" r="14" fill="#fff" opacity=".08"/></g>`;
+const smoke=(x,y)=>`<g fill="#d6d0c6"><circle class="sm" cx="${x}" cy="${y}" r="7"/><circle class="sm d2" cx="${x}" cy="${y}" r="9"/><circle class="sm d3" cx="${x}" cy="${y}" r="6"/></g>`;
+const house=(x,y,w,sm=1)=>`<g><rect x="${x}" y="${y-44}" width="${w}" height="44" fill="url(#wat)"/>${[...Array(Math.floor(w/40)+1)].map((_,i)=>`<rect x="${x+i*(w-6)/Math.floor(w/40)}" y="${y-46}" width="6" height="46" fill="#6b4a2b"/>`).join("")}<path d="M${x-14},${y-40} L${x+22},${y-100} L${x+w-22},${y-100} L${x+w+14},${y-40}Z" fill="url(#tha)" stroke="#8f6d2c" stroke-width="2"/><path d="M${x+22},${y-100} L${x+w-22},${y-100}" stroke="#7a5a22" stroke-width="5"/><rect x="${x+w/2-11}" y="${y-34}" width="22" height="34" fill="#3b2717"/>${sm?smoke(x+w/2,y-108):""}</g>`;
+const fire=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="0" rx="34" ry="8" fill="#4a3426"/><g fill="#7d7a74">${[-28,-14,0,14,28].map(i=>`<ellipse cx="${i}" cy="2" rx="8" ry="5"/>`).join("")}</g><path class="fl" d="M-20,0 q8,-40 20,-58 q12,18 20,58z" fill="#e8742a"/><path class="fl f2" d="M-10,0 q5,-24 10,-36 q6,12 10,36z" fill="#f6c343"/></g>`;
+const pot=(x,y,s=1,c="#9a5a34")=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="1" rx="18" ry="4" fill="#000" opacity=".15"/><path d="M-12,-40 q-12,18 -2,40 h28 q10,-22 -2,-40z" fill="${c}"/><ellipse cx="0" cy="-40" rx="12" ry="3.5" fill="#5a3320"/><path d="M-15,-28 q15,6 30,0 M-16,-20 q16,6 32,0" stroke="#f0d6a8" stroke-width="2" fill="none"/></g>`;
+const cow=(x,y,s=1,c="#8a5a36",f=0)=>`<g transform="translate(${x},${y}) scale(${f?-s:s},${s})"><ellipse cx="0" cy="1" rx="34" ry="5" fill="#000" opacity=".15"/>${[-22,-12,12,22].map(i=>`<rect x="${i-3}" y="-16" width="6" height="17" fill="${c}"/>`).join("")}<ellipse cx="0" cy="-26" rx="32" ry="17" fill="${c}"/><ellipse cx="-8" cy="-30" rx="10" ry="7" fill="#f2e8d8" opacity=".8"/><ellipse cx="38" cy="-32" rx="11" ry="9" fill="${c}"/><ellipse cx="45" cy="-29" rx="6" ry="5" fill="#d9a88a"/><path d="M33,-40 q-4,-10 -10,-8 M42,-40 q4,-10 10,-8" stroke="#efe6d2" stroke-width="3" fill="none"/><path d="M-32,-28 q-8,8 -4,18" stroke="${c}" stroke-width="3" fill="none"/></g>`;
+const sheep=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="1" rx="24" ry="4" fill="#000" opacity=".15"/><rect x="-14" y="-14" width="4" height="15" fill="#3b3330"/><rect x="10" y="-14" width="4" height="15" fill="#3b3330"/><g fill="#f4efe4">${[[-14,-24],[0,-30],[14,-24],[-6,-18],[8,-18],[0,-22]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="11"/>`).join("")}</g><ellipse cx="24" cy="-28" rx="7" ry="9" fill="#3b3330"/></g>`;
+const goat=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="1" rx="22" ry="4" fill="#000" opacity=".15"/>${[-14,-6,8,14].map(i=>`<rect x="${i-2}" y="-16" width="4" height="17" fill="#cfc6b6"/>`).join("")}<ellipse cx="0" cy="-22" rx="20" ry="11" fill="#e9e2d4"/><path d="M18,-28 l8,-14 l8,4 l-2,12z" fill="#e9e2d4"/><path d="M26,-42 q-2,-12 -10,-12" stroke="#8b7a60" stroke-width="3" fill="none"/><path d="M30,-28 l1,8" stroke="#bdb3a0" stroke-width="3"/><circle cx="29" cy="-37" r="1.5" fill="#222"/></g>`;
+const pig=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="1" rx="22" ry="4" fill="#000" opacity=".15"/>${[-12,-4,6,12].map(i=>`<rect x="${i-2}" y="-10" width="4" height="11" fill="#6a4a3a"/>`).join("")}<ellipse cx="0" cy="-18" rx="22" ry="12" fill="#7d5644"/><ellipse cx="24" cy="-18" rx="6" ry="5" fill="#9a6e5a"/><path d="M14,-28 l4,-8 l4,7z" fill="#7d5644"/></g>`;
+const fence=(x1,x2,y,h=34)=>{let o="";for(let x=x1;x<=x2;x+=34)o+=`<rect x="${x}" y="${y-h}" width="6" height="${h}" fill="#6b4a2b"/>`;return o+`<path d="M${x1},${y-h+10} H${x2+6} M${x1},${y-h+22} H${x2+6}" stroke="#8d6a40" stroke-width="5"/>`};
+const ears=(x,y)=>`<g><path d="M${x},${y} q2,-24 0,-40" stroke="#b8902e" stroke-width="2" fill="none"/><ellipse cx="${x}" cy="${y-42}" rx="3" ry="8" fill="#e0b544"/></g>`;
+const S={
+markt:()=>skyL()+hills()+tree(40,215,1)+tree(770,212,1.1)+house(70,215,240)+house(500,212,230)+grd(215,"url(#dirt)")+`<ellipse cx="400" cy="275" rx="320" ry="40" fill="#d8bd8e"/><g><rect x="374" y="226" width="52" height="34" fill="url(#wat)"/><rect x="368" y="220" width="64" height="9" rx="3" fill="#6b4a2b"/><rect x="372" y="186" width="6" height="40" fill="#6b4a2b"/><rect x="422" y="186" width="6" height="40" fill="#6b4a2b"/><rect x="366" y="182" width="68" height="7" fill="#5a3d26"/></g>`+fire(220,282)+pot(560,292,.9)+pot(598,294,.65,"#7d4a2c")+`<path d="M630,294 q4,-26 30,-26 q26,0 30,26z" fill="#b48a4c"/><path d="M636,282 h48 M640,274 h40" stroke="#8a6532" stroke-width="2"/>`,
+weg:()=>skyL()+hills()+tree(720,215,1.3)+tree(640,212,1)+house(30,205,200)+house(260,212,170)+grd(212)+tufts(225)+`<path d="M330,320 C390,270 540,252 800,232 L800,252 C580,276 470,290 440,320z" fill="#d6b98a"/>`,
+feld:()=>skyL()+hills()+house(610,208,160)+tree(570,210,.8)+grd(206,"#b99a42")+[...Array(42)].map((_,i)=>ears(10+(i*19)%780,250+((i*7)%4)*14)).join("")+fence(0,780,214,26),
+weide:()=>skyL()+hills()+tree(40,222,1.4)+tree(130,218,1.1,"#355d27")+tree(210,222,1.3)+tree(300,216,1,"#4a7a32")+grd(214)+tufts(230,18)+fence(470,770,256)+cow(310,288,1.1)+sheep(470,300)+goat(160,302,.9)+pig(620,302,.9),
+toepfer:()=>skyL()+hills()+tree(720,215,1.2)+house(30,212,190,0)+grd(212,"url(#dirt)")+`<rect x="440" y="250" width="160" height="8" fill="#7a5532"/><rect x="448" y="258" width="6" height="18" fill="#6b4a2b"/><rect x="586" y="258" width="6" height="18" fill="#6b4a2b"/>`+pot(470,250,.7,"#c9a27a")+pot(515,250,.8,"#c9a27a")+pot(560,250,.6,"#c9a27a")+fire(330,292,1.2)+pot(300,282,.7)+pot(360,284,.6,"#b5764a")+`<path d="M640,296 q30,-30 70,-4 q16,10 0,8z" fill="#9b7a58"/>`+`<g opacity=".55" fill="#c9c2b8"><circle class="sm" cx="330" cy="215" r="12"/><circle class="sm d2" cx="330" cy="215" r="16"/><circle class="sm d3" cx="330" cy="215" r="10"/></g>`,
+weben:()=>`<rect width="800" height="320" fill="url(#wat)"/><rect width="800" height="320" fill="#3b2717" opacity=".35"/><rect x="40" y="0" width="16" height="320" fill="#4a3220"/><rect x="740" y="0" width="16" height="320" fill="#4a3220"/><path d="M0,0 H800 V40 H0Z" fill="url(#tha)" opacity=".6"/><rect x="60" y="90" width="110" height="170" fill="#f3e3b8" opacity=".75"/><rect y="262" width="800" height="58" fill="#5a3d26"/><g stroke="#3b2717" stroke-width="11" stroke-linecap="round"><line x1="320" y1="40" x2="296" y2="268"/><line x1="560" y1="40" x2="584" y2="268"/><line x1="306" y1="52" x2="574" y2="52"/></g>`+[...Array(25)].map((_,i)=>`<line x1="${322+i*10}" y1="56" x2="${322+i*10}" y2="200" stroke="#f3ead3" stroke-width="2"/><circle cx="${322+i*10}" cy="${206+(i%2)*8}" r="6" fill="#a8693f"/>`).join("")+`<rect x="318" y="56" width="246" height="80" fill="#e8dbb8"/><path d="M318,72 h246 M318,90 h246 M318,108 h246 M318,126 h246" stroke="#cbb88c" stroke-width="2"/><path d="M660,300 q8,-36 50,-36 q42,0 50,36z" fill="#b48a4c"/><g stroke="#e6cf8a" stroke-width="3">${[...Array(8)].map((_,i)=>`<line x1="${672+i*10}" y1="268" x2="${666+i*12}" y2="232"/>`).join("")}</g>`,
+werk:()=>skyL()+hills()+tree(90,218,1.3)+tree(740,215,1.1)+grd(214)+tufts(228,10)+`<ellipse cx="400" cy="292" rx="120" ry="16" fill="#000" opacity=".12"/><path d="M290,290 q0,-40 30,-44 h160 q30,4 30,44z" fill="#c3a275"/><ellipse cx="400" cy="248" rx="88" ry="12" fill="#d8bd8e"/><path d="M372,238 l44,-7 l8,12 l-46,7z" fill="#4f7a5e"/><g fill="#6c6f75"><ellipse cx="600" cy="292" rx="26" ry="14"/><ellipse cx="640" cy="298" rx="18" ry="10"/><ellipse cx="572" cy="302" rx="14" ry="8"/></g><g fill="#3c3f44"><path d="M200,292 l30,-10 l8,16 l-30,6z"/><path d="M160,302 l24,-6 l4,10 l-24,6z"/></g><g><ellipse cx="690" cy="262" rx="26" ry="8" fill="#a37a4e"/><rect x="664" y="262" width="52" height="34" fill="#8a6239"/><ellipse cx="690" cy="262" rx="20" ry="5" fill="#c79b63"/></g>`,
+bau:()=>skyL()+hills()+tree(50,222,1.5)+tree(150,222,1.2,"#355d27")+tree(745,220,1.4)+grd(218)+tufts(232,12)+`<g fill="#7a5532">${[...Array(6)].map((_,i)=>`<rect x="${290+i*62}" y="120" width="13" height="140"/>`).join("")}</g><rect x="280" y="112" width="340" height="13" fill="#5e3f24"/><path d="M300,112 L450,52 L600,112" fill="none" stroke="#5e3f24" stroke-width="9"/><path d="M450,52 V112" stroke="#5e3f24" stroke-width="6"/><rect x="303" y="190" width="111" height="70" fill="url(#wat)"/><g><rect x="160" y="282" width="280" height="24" rx="12" fill="#8a6239"/><circle cx="440" cy="294" r="12" fill="#c79b63"/><circle cx="440" cy="294" r="6" fill="none" stroke="#a37a4e" stroke-width="2"/></g>`};
+const scene=(k,pp=[])=>`<svg viewBox="0 0 800 320" role="img" aria-label="Szene im Dorf">${DEFS}${S[k]()}${pp.map(p=>fig(...p)).join("")}</svg>`;
+
+const POS={feld:[400,302,0],weide:[400,306,0],toepfer:[220,300,0],weben:[200,300,0],werk:[560,300,1],bau:[690,302,1]};
+
+/* ---------- Vorlesen ---------- */
+const syn=window.speechSynthesis;let de=[],speaking=false;
+const FEM=/anna|helena|petra|marlene|katja|vicki|sandy|shelley|flo|grandma/i,MAL=/markus|martin|yannick|hans|stefan|conrad|reed|rocko|grandpa|ralf|eddy/i;
+function loadV(){try{de=(syn?.getVoices()||[]).filter(v=>/^de/i.test(v.lang))}catch(e){de=[]}draw()}
+function pickV(g){if(!de.length)return null;const want=g=="f"?FEM:MAL,local=de.filter(v=>v.localService!==false);return local.find(v=>want.test(v.name))||de.find(v=>want.test(v.name))||local[0]||de[0]}
+const AUD=new Set();let cur=null;
+function stopAll(){if(cur){cur.pause();cur=null}if(syn&&speaking)syn.cancel();speaking=false}
+function say(who,text){if(speaking){stopAll();draw();return}const h=hx(text);if(AUD.has(h)){try{cur=new Audio("audio/"+h+".mp3");cur.onended=cur.onerror=()=>{cur=null;speaking=false;draw()};speaking=true;draw();cur.play().catch(()=>{cur=null;speaking=false;tts(who,text)})}catch(e){tts(who,text)}}else tts(who,text)}
+function tts(who,text){if(!syn)return;try{const p=P[who],u=new SpeechSynthesisUtterance(text);u.lang="de-DE";const v=pickV(p.g);if(v)u.voice=v;u.pitch=p.pt;u.rate=p.rt;u.onend=u.onerror=()=>{speaking=false;draw()};speaking=true;syn.speak(u);draw()}catch(e){speaking=false}}
+
+/* ---------- Zustand ---------- */
+let st={s:"choose",role:null,asked:[],mAsked:[],ff:[],seen:[],step:0,txt:"",who:"mara",round:0};
+const hot=window.claude?.hot;hot?.snapshot(()=>st);
+function set(o){stopAll();Object.assign(st,o);draw();scrollTo({top:0,behavior:"smooth"})}
+
+const app=document.getElementById("app"),sc=document.getElementById("scene"),pl=document.getElementById("place"),fb=document.getElementById("ffbar");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const av=k=>`<div class="av">${portrait(k)}</div>`;
+const spk=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>`;
+function talk(k,t,extra=""){return `<div class="talk"><div class="who">${av(k)}<div><b>${P[k].n}</b><small>${P[k].j}</small></div><button class="spk ${speaking?"on":""}" id="say" aria-label="Vorlesen" ${AUD.has(hx(t))||de.length?"":"hidden"}>${spk}</button></div><p class="txt">${esc(t)}</p>${extra}</div>`}
+const btn=(id,t,c="")=>`<button data-a="${id}" class="${c}">${esc(t)}</button>`;
+
+function draw(){
+const r=st.role&&R[st.role];
+fb.innerHTML=!["fflist","walk","role","trade","end"].includes(st.s)?"":F.map((_,i)=>`<span class="${st.ff.includes(i)?"ok":""}">Forscherfrage ${i+1}</span>`).join("");
+if(st.s=="choose"){
+sc.innerHTML=scene("markt",[["kira",110,304,.8],["ole",300,306,.8],["tamo",470,304,.8,1],["lina",540,306,.8],["arn",690,304,.8,1],["hedda",760,306,.8,1]]);pl.textContent="Wähle eine Figur";
+app.innerHTML=`<p class="intro">${st.seen.length?"Wen wollt ihr als Nächstes besuchen?":"Willkommen im Steinzeitdorf! Wählt eine Figur, über die ihr mehr herausfinden wollt."}</p><div class="roles">${Object.keys(R).map(k=>`<button class="role ${st.seen.includes(k)?"seen":""}" data-r="${k}">${av(k)}<span><b>${P[k].n}, ${P[k].j}</b><i>„${esc(R[k].sp)}“</i></span></button>`).join("")}</div>`;
+}else if(st.s=="market"){
+sc.innerHTML=scene("markt",[["mara",470,302,1.05]]);pl.textContent="Auf dem Marktplatz";
+const open=MQ.map((m,i)=>btn("m"+i,m.q,st.mAsked.includes(i)?"done":"")).join("");
+const go=st.mAsked.length>=2?btn("toff","Welche Forscherfragen sollen wir mitnehmen?","go"):"";
+app.innerHTML=talk("mara",st.txt)+`<div class="ch">${open}${go}</div>`+(st.mAsked.length<2?`<p class="hint">Stellt Mara mindestens zwei Fragen.</p>`:"");
+}else if(st.s=="fflist"){
+sc.innerHTML=scene("markt",[["mara",470,302,1.05]]);pl.textContent="Auf dem Marktplatz";
+const t=T.ff(st.role,st.round>0);
+app.innerHTML=talk("mara",t,`<div class="box"><b>Eure Forscherfragen an ${P[st.role].n}:</b><ol>${F.map(f=>`<li>${esc(f)}</li>`).join("")}</ol></div>`)+`<div class="ch">${btn("walk",`Wir haben alles aufgeschrieben. Los geht's zu ${P[st.role].n}!`,"go")}</div>`;
+}else if(st.s=="walk"){
+const t=st.step==0?T.walk0:r.w;
+sc.innerHTML=st.step==0?scene("weg",[["mara",560,302,1]]):scene(r.sc,[["mara",90,306,1],[st.role,POS[r.sc][0],POS[r.sc][1],.95,POS[r.sc][2]]]);pl.textContent="Unterwegs im Dorf";
+app.innerHTML=talk("mara",t)+`<div class="ch">${btn(st.step==0?"walk2":"arrive",st.step==0?"Weiter":`Zu ${P[st.role].n} gehen`,"go")}</div>`;
+}else if(st.s=="role"){
+sc.innerHTML=scene(r.sc,[[st.role,POS[r.sc][0],POS[r.sc][1],1.1,POS[r.sc][2]]]);pl.textContent=r.pl;
+const all=st.ff.length==3;
+app.innerHTML=talk(st.role,st.txt)+(st.lastF?.length?`<p class="hint">Das gehört zu Forscherfrage ${st.lastF.map(x=>x+1).join(" und ")}. Notiert die Antwort in eurem Heft.</p>`:"")+`<div class="ch">${r.qs.map((q,i)=>btn("q"+i,q.q,st.asked.includes(i)?"done":"")).join("")}${all?btn("back",`Danke, ${P[st.role].n}! Kommst du mit zum Marktplatz?`,"go"):""}</div>`+(all?"":`<p class="hint">Findet Antworten auf alle drei Forscherfragen. Dann geht es zurück zum Marktplatz.</p>`);
+}else if(st.s=="trade"){
+sc.innerHTML=scene("markt",[[r.to,300,302,1.05],[st.role,480,302,1.05,1],["mara",680,302,1,1]]);pl.textContent="Zurück auf dem Marktplatz";
+const order=[r.to,st.role,"mara"],k=order[st.step];
+const pre=st.step==0?`<div class="box">${esc(P[st.role].n)} bringt ${esc(r.pr)} mit. Da wartet schon jemand …</div>`:"";
+app.innerHTML=pre+talk(k,r.tr[st.step])+`<div class="ch">${btn(st.step<2?"tnext":"end","Weiter","go")}</div>`;
+}else if(st.s=="end"){
+sc.innerHTML=scene("markt",[["mara",470,302,1.05]]);pl.textContent="Auf dem Marktplatz";
+const left=Object.keys(R).filter(k=>!st.seen.includes(k));const tip=left.includes(r.to);
+app.innerHTML=talk("mara",T.end(st.role,tip),`<div class="box"><b>Schreibt zum Abschluss in euer Heft:</b><ol><li>Wer hat ${esc(r.pr)} von ${P[st.role].n} gebraucht? Wozu?</li><li>Was wäre im Dorf los, wenn es ${P[st.role].n} nicht gäbe?</li></ol></div>`)+`<div class="ch">${left.length?btn("more","Wir sind fertig und wollen noch eine Figur erkunden","go"):""}${btn("finish","Wir sind fertig")}</div>`;
+}else if(st.s=="done"){
+sc.innerHTML=scene("markt",[["mara",470,302,1.05]]);pl.textContent="Auf dem Marktplatz";
+app.innerHTML=talk("mara",T.done)+`<div class="ch">${btn("restart","Von vorn beginnen")}</div>`;
+}
+const b=document.getElementById("say");if(b)b.onclick=()=>say(curWho(),b.closest(".talk").querySelector(".txt").textContent);
+}
+function curWho(){if(st.s=="role")return st.role;if(st.s=="trade")return [R[st.role].to,st.role,"mara"][st.step];return "mara"}
+
+app.addEventListener("click",e=>{
+const rb=e.target.closest("[data-r]");if(rb){const k=rb.dataset.r;
+if(st.seen.length)return set({s:"fflist",role:k,asked:[],ff:[],lastF:null,step:0,round:st.round});
+return set({s:"market",role:k,asked:[],ff:[],lastF:null,mAsked:[],txt:T.greet(k)});}
+const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;
+if(a[0]=="m"&&/^m\d$/.test(a)){const i=+a.slice(1);return set({txt:MQ[i].a,mAsked:[...new Set([...st.mAsked,i])]})}
+if(a=="toff")return set({s:"fflist"});
+if(a=="walk")return set({s:"walk",step:0});
+if(a=="walk2")return set({step:1});
+if(a=="arrive")return set({s:"role",txt:R[st.role].greet,lastF:null});
+if(/^q\d$/.test(a)){const i=+a.slice(1),q=R[st.role].qs[i];return set({txt:q.a,asked:[...new Set([...st.asked,i])],ff:[...new Set([...st.ff,...q.f])].sort(),lastF:q.f})}
+if(a=="back")return set({s:"trade",step:0});
+if(a=="tnext")return set({step:st.step+1});
+if(a=="end")return set({s:"end",seen:[...new Set([...st.seen,st.role])]});
+if(a=="more")return set({s:"choose",ff:[],round:st.round+1});
+if(a=="finish")return set({s:"done"});
+if(a=="restart")return set({s:"choose",role:null,asked:[],mAsked:[],ff:[],seen:[],step:0,round:0});
+});
+function start(d){if(d&&d.s)st=Object.assign(st,d);if(syn){syn.onvoiceschanged=loadV;setTimeout(loadV,800);loadV()}else draw()}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
